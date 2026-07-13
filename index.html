@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Financial Modeling Workspace</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Boxicons CDN for premium icons -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  
+  <!-- CDNs for SheetJS (Excel), PapaParse (CSV), Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">F</div>
+        <div class="logo-text">AGY Modeler</div>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="menu-item">
+          <a class="menu-link active" data-target="page-overview">
+            <i class="bx bx-grid-alt"></i> Overview
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-assumptions">
+            <i class="bx bx-cog"></i> Assumptions
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-forecasts">
+            <i class="bx bx-trending-up"></i> Forecasts
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-statements">
+            <i class="bx bx-spreadsheet"></i> Financial Statements
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-kpis">
+            <i class="bx bx-bar-chart-square"></i> KPIs
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-scenarios">
+            <i class="bx bx-git-branch"></i> Scenario Analysis
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-whatif">
+            <i class="bx bx-slider-alt"></i> What-If Analysis
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-insights">
+            <i class="bx bx-bulb"></i> AI Insights & Recs
+          </a>
+        </li>
+        <li class="menu-item">
+          <a class="menu-link" data-target="page-calculators">
+            <i class="bx bx-calculator"></i> Calculators
+          </a>
+        </li>
+      </ul>
+      <div class="sidebar-footer">
+        <span>FP&A Workspace v1.0.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Top Navigation Header -->
+      <nav class="top-nav">
+        <div class="nav-left">
+          <h2 class="nav-title" id="active-tab-title">Executive Overview</h2>
+        </div>
+        <div class="nav-right">
+          <div class="data-status">
+            <div class="status-dot" id="data-status-dot"></div>
+            <span id="data-status-text">No Data Loaded</span>
+          </div>
+          <button class="btn btn-secondary" id="btn-trigger-upload">
+            <i class="bx bx-upload"></i> Upload CSV/Excel
+          </button>
+          <input type="file" id="file-uploader" accept=".csv, .xlsx, .xls" style="display: none;">
+        </div>
+      </nav>
+
+      <!-- EMPTY STATE VIEW -->
+      <div class="page-container active" id="page-empty-state">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <i class="bx bx-upload"></i>
+          </div>
+          <h3 class="empty-state-title">Build Your AI Financial Model</h3>
+          <p class="empty-state-desc">
+            Upload your historical business transactions, order history, or financial statements (CSV/Excel) and our system will automatically construct a premium FP&A dashboard.
+          </p>
+          
+          <div class="sample-data-box">
+            <div class="upload-container" id="drop-zone">
+              <i class="bx bx-cloud-upload upload-icon"></i>
+              <div class="upload-title">Drag & drop your Excel or CSV here</div>
+              <div class="upload-sub">Supports any sheet structure (Automatic header detection)</div>
+            </div>
+            
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">Or test immediately with curated business profiles:</p>
+            <div class="sample-buttons">
+              <button class="btn btn-primary" id="btn-load-saas">
+                <i class="bx bx-server"></i> Load SaaS Subscription Profile
+              </button>
+              <button class="btn btn-secondary" id="btn-load-retail">
+                <i class="bx bx-store-alt"></i> Load Product Retail Database
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: OVERVIEW -->
+      <div class="page-container" id="page-overview">
+        <div class="page-header">
+          <h1>Corporate Dashboard</h1>
+          <p class="page-description">Automated key metrics, visual trends, and model predictions summary.</p>
+        </div>
+
+        <div class="kpi-grid" id="overview-kpi-grid">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="dashboard-row">
+          <div class="card">
+            <div class="card-title">
+              <span>Historical & Projected Revenue</span>
+              <i class="bx bx-trending-up card-title-icon"></i>
+            </div>
+            <div style="height: 300px; position: relative;">
+              <canvas id="overview-chart"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>Key Model Driver</span>
+              <i class="bx bx-bulb card-title-icon"></i>
+            </div>
+            <div class="insights-container" id="overview-driver-insight">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Financial Summary Table</div>
+          <div class="table-responsive">
+            <table id="overview-table">
+              <thead>
+                <!-- Populated dynamically -->
+              </thead>
+              <tbody>
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: ASSUMPTIONS -->
+      <div class="page-container" id="page-assumptions">
+        <div class="page-header">
+          <h1>Model Assumptions</h1>
+          <p class="page-description">Adjust growth percentages, operational margins, tax parameters, and cycles. Updates cascade instantly.</p>
+        </div>
+
+        <div class="assumptions-grid" id="assumptions-inputs-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB: FORECASTS -->
+      <div class="page-container" id="page-forecasts">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+          <div>
+            <h1>Financial Projections</h1>
+            <p class="page-description">Dynamic multi-period forecasts and trends modeling.</p>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <div class="view-toggles">
+              <button class="toggle-btn active" data-period="monthly">Monthly</button>
+              <button class="toggle-btn" data-period="quarterly">Quarterly</button>
+              <button class="toggle-btn" data-period="yearly">Yearly</button>
+            </div>
+            <div class="view-toggles">
+              <button class="toggle-btn" data-horizon="12">12M</button>
+              <button class="toggle-btn active" data-horizon="24">24M</button>
+              <button class="toggle-btn" data-horizon="36">36M</button>
+              <button class="toggle-btn" data-horizon="60">60M</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Projections Charts</div>
+          <div style="height: 350px;">
+            <canvas id="forecasts-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Projections Details Table</div>
+          <div class="table-responsive">
+            <table id="forecasts-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: STATEMENTS -->
+      <div class="page-container" id="page-statements">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h1>Structured Financial Statements</h1>
+            <p class="page-description">Pro-Forma Income Statement, Balance Sheet, and Statement of Cash Flows.</p>
+          </div>
+          <div class="view-toggles">
+            <button class="toggle-btn active" data-statement="income">Income Statement</button>
+            <button class="toggle-btn" data-statement="balance">Balance Sheet</button>
+            <button class="toggle-btn" data-statement="cashflow">Cash Flow</button>
+          </div>
+        </div>
+
+        <div id="statements-warnings-container"></div>
+
+        <div class="card">
+          <div class="card-title" id="statement-title">Pro-Forma Income Statement</div>
+          <div class="table-responsive">
+            <table id="statement-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: KPIS -->
+      <div class="page-container" id="page-kpis">
+        <div class="page-header">
+          <h1>Corporate KPIs</h1>
+          <p class="page-description">Automated calculation of profitability, liquidity, and operational efficiency ratios.</p>
+        </div>
+
+        <div class="kpi-grid" id="kpis-detailed-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- TAB: SCENARIOS -->
+      <div class="page-container" id="page-scenarios">
+        <div class="page-header">
+          <h1>Scenario Analysis</h1>
+          <p class="page-description">Evaluate business viability under Base, Optimistic, and Pessimistic cases.</p>
+        </div>
+
+        <div class="scenarios-grid" id="scenarios-panels-container">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="card">
+          <div class="card-title">Scenario Comparison Chart</div>
+          <div style="height: 320px;">
+            <canvas id="scenarios-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: WHAT-IF -->
+      <div class="page-container" id="page-whatif">
+        <div class="page-header">
+          <h1>What-If Simulation Engine</h1>
+          <p class="page-description">Adjust global modifiers dynamically to simulate immediate sensitivity across KPIs.</p>
+        </div>
+
+        <div class="whatif-grid">
+          <div class="simulator-controls" id="whatif-sliders-container">
+            <div class="simulator-title">Sensitivity Modifiers</div>
+            <!-- Populate What-If sliders -->
+          </div>
+          <div class="card" style="margin-bottom: 0;">
+            <div class="card-title">Simulation Output Comparison</div>
+            <div style="height: 250px; margin-bottom: 24px;">
+              <canvas id="whatif-chart"></canvas>
+            </div>
+            <div class="table-responsive">
+              <table id="whatif-table">
+                <thead>
+                  <tr>
+                    <th>Metric</th>
+                    <th class="text-right">Base Plan</th>
+                    <th class="text-right">Simulated Plan</th>
+                    <th class="text-right">Variance %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: INSIGHTS -->
+      <div class="page-container" id="page-insights">
+        <div class="page-header">
+          <h1>Strategic Financial Reports</h1>
+          <p class="page-description">Automated FP&A commentary and strategic recommendations compiled by the AGY AI engine.</p>
+        </div>
+
+        <div class="dashboard-row-equal">
+          <div class="card">
+            <div class="card-title">Executive AI Insights</div>
+            <div class="insights-container" id="insights-text-container">
+              <!-- AI insights rendered here -->
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">Actionable AI Recommendations</div>
+            <div class="recommendations-grid" id="recommendations-container">
+              <!-- AI recommendations rendered here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: CALCULATORS -->
+      <div class="page-container" id="page-calculators">
+        <div class="page-header">
+          <h1>FP&A calculators</h1>
+          <p class="page-description">Interactive calculators to compute quick project and investment metrics.</p>
+        </div>
+
+        <div class="calculators-container">
+          <aside class="calc-sidebar">
+            <button class="calc-menu-btn active" data-calc="roi">ROI Calculator</button>
+            <button class="calc-menu-btn" data-calc="roe">ROE Calculator</button>
+            <button class="calc-menu-btn" data-calc="roa">ROA Calculator</button>
+            <button class="calc-menu-btn" data-calc="npv">NPV Calculator</button>
+            <button class="calc-menu-btn" data-calc="irr">IRR Calculator</button>
+            <button class="calc-menu-btn" data-calc="cagr">CAGR Calculator</button>
+            <button class="calc-menu-btn" data-calc="breakeven">Break-Even Point</button>
+            <button class="calc-menu-btn" data-calc="loan">Loan Payment</button>
+            <button class="calc-menu-btn" data-calc="fv">Future Value</button>
+            <button class="calc-menu-btn" data-calc="pv">Present Value</button>
+            <button class="calc-menu-btn" data-calc="compound">Compound Interest</button>
+            <button class="calc-menu-btn" data-calc="dcf">Discounted Cash Flow</button>
+          </aside>
+          
+          <div class="calc-main" id="calculator-workspace">
+            <!-- Dynamically populated calculator panel -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/sample-data.js"></script>
+  <script src="js/data-parser.js"></script>
+  <script src="js/financials.js"></script>
+  <script src="js/ai-engine.js"></script>
+  <script src="js/calculators.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
